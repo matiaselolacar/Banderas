@@ -1,0 +1,105 @@
+// BANDERAS — configurar Supabase en CONFIG antes de publicar.
+const CONFIG = {
+  supabaseUrl: "https://lmfowbzcwtigjmwcbfzh.supabase.co",
+  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxtZm93Ynpjd3RpZ2ptd2NiZnpoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4ODExNDgsImV4cCI6MjExMzQ1NzE0OH0.4DyMjHg0rPhZ1otqif8qLl9geJqaC0cKCFGD0u7OzbI"
+};
+
+const $ = (id) => document.getElementById(id);
+const screens = ["home","game","result","ranking"];
+let countries = [], questions = [], current = 0, score = 0, timerId = null;
+let seconds = 10, locked = false, player = "";
+let db = null;
+const configured = !CONFIG.supabaseUrl.startsWith("PEGAR_") && !CONFIG.supabaseAnonKey.startsWith("PEGAR_");
+if (configured && window.supabase) db = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
+
+function show(name){ screens.forEach(s => $(s).classList.toggle("hidden",s!==name)); }
+function shuffle(a){ const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; }
+function countryName(c){ return c.translations?.spa?.common || c.name?.common || c.name?.official || c.cca2; }
+async function loadCountries(){
+  if(countries.length) return countries;
+  const res = await fetch("https://restcountries.com/v3.1/independent?status=true&fields=name,translations,cca2,flags");
+  if(!res.ok) throw new Error("No se pudo cargar el banco de banderas.");
+  countries = (await res.json()).filter(c=>c.cca2 && c.flags?.svg).map(c=>({code:c.cca2.toLowerCase(),name:countryName(c),flag:c.flags.svg}));
+  countries.sort((a,b)=>a.name.localeCompare(b.name,"es"));
+  return countries;
+}
+function makeQuestions(){
+  const seenKey="banderas_seen_v1";
+  let seen=JSON.parse(localStorage.getItem(seenKey)||"[]");
+  let available=countries.filter(c=>!seen.includes(c.code));
+  if(available.length<10){seen=[];available=[...countries];}
+  const picked=shuffle(available).slice(0,10);
+  localStorage.setItem(seenKey,JSON.stringify([...seen,...picked.map(c=>c.code)]));
+  return picked.map(correct=>{
+    const wrong=shuffle(countries.filter(c=>c.code!==correct.code)).slice(0,3);
+    return {correct,options:shuffle([correct,...wrong])};
+  });
+}
+function startTimer(){
+  clearInterval(timerId);seconds=10;locked=false;$("timer").textContent=seconds;
+  $("timer").style.borderColor="#fbbf24";$("timer").style.color="#fbbf24";
+  timerId=setInterval(()=>{seconds--;$("timer").textContent=seconds;
+    if(seconds<=3){$("timer").style.borderColor="#fb7185";$("timer").style.color="#fb7185";}
+    if(seconds<=0){clearInterval(timerId);choose(null);}
+  },1000);
+}
+function renderQuestion(){
+  const q=questions[current];locked=false;
+  $("questionCount").textContent=`PREGUNTA ${current+1} / 10`;
+  $("score").textContent=score;$("progressBar").style.width=`${(current+1)*10}%`;
+  $("flag").src=q.correct.flag;$("flag").alt="Bandera de un país";
+  $("feedback").textContent="";
+  const area=$("answers");area.innerHTML="";
+  q.options.forEach(option=>{
+    const btn=document.createElement("button");btn.className="answer";btn.textContent=option.name;
+    btn.addEventListener("click",()=>choose(option));area.appendChild(btn);
+  });
+  startTimer();
+}
+function choose(option){
+  if(locked)return;locked=true;clearInterval(timerId);
+  const q=questions[current],correct=!!option&&option.code===q.correct.code;
+  const buttons=[...$("answers").children];
+  buttons.forEach((b,i)=>{b.disabled=true;if(q.options[i].code===q.correct.code)b.classList.add("correct");else if(option&&q.options[i].code===option.code)b.classList.add("wrong");});
+  if(correct){score+=seconds>5?5:3;$("feedback").textContent=seconds>5?"¡Correcto! +5 puntos":"¡Correcto! +3 puntos";}
+  else $("feedback").textContent=option?`No era esa. La respuesta es ${q.correct.name}.`:`¡Se terminó el tiempo! Era ${q.correct.name}.`;
+  $("score").textContent=score;
+  setTimeout(()=>{current++;if(current<10)renderQuestion();else finishGame();},1050);
+}
+async function saveScore(){
+  if(!db){$("resultDetail").textContent="Para guardar tu puntaje y compartir el ranking, falta conectar Supabase.";return;}
+  try{
+    const {error}=await db.from("scores").insert({player_name:player,score});
+    if(error)throw error;
+    $("resultDetail").textContent="Tu puntaje quedó guardado en el ranking.";
+  }catch(e){$("resultDetail").textContent="No se pudo guardar el puntaje. Revisá la configuración de Supabase.";}
+}
+function finishGame(){
+  show("result");$("resultName").textContent=player;$("finalScore").textContent=score;
+  $("resultDetail").textContent="Guardando tu resultado…";saveScore();
+}
+async function startGame(){
+  player=$("playerName").value.trim();
+  if(!player){$("playerName").focus();$("playerName").placeholder="Primero escribí tu nombre";return;}
+  $("startBtn").disabled=true;$("startBtn").textContent="CARGANDO…";
+  try{await loadCountries();questions=makeQuestions();current=0;score=0;show("game");renderQuestion();}
+  catch(e){alert("No se pudo cargar el banco de banderas. Revisá tu conexión e intentá de nuevo.");}
+  finally{$("startBtn").disabled=false;$("startBtn").innerHTML='JUGAR <span>→</span>';}
+}
+async function showRanking(){
+  show("ranking");const list=$("rankingList");list.innerHTML="";
+  if(!db){list.innerHTML='<li class="empty">Conectá Supabase para ver el ranking compartido.</li>';return;}
+  $("rankingStatus").textContent="Cargando…";
+  const {data,error}=await db.from("ranking").select("player_name,total_score,games_played").order("total_score",{ascending:false}).limit(10);
+  if(error){$("rankingStatus").textContent="No se pudo cargar el ranking.";return;}
+  $("rankingStatus").textContent="";
+  if(!data?.length){list.innerHTML='<li class="empty">Todavía no hay partidas registradas.</li>';return;}
+  data.forEach(row=>{const li=document.createElement("li");const name=document.createElement("span");name.className="person";name.textContent=row.player_name;const pts=document.createElement("strong");pts.textContent=`${row.total_score} pts`;li.append(name,pts);list.appendChild(li);});
+}
+$("startBtn").addEventListener("click",startGame);
+$("playerName").addEventListener("keydown",e=>{if(e.key==="Enter")startGame();});
+$("rankingBtn").addEventListener("click",showRanking);
+$("rankingTop").addEventListener("click",showRanking);
+$("backHome").addEventListener("click",()=>show("home"));
+$("resultRanking").addEventListener("click",showRanking);
+$("againBtn").addEventListener("click",()=>show("home"));

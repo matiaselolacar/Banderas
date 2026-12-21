@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>BANDERAS — ¿Qué país es?</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Banderas inicio"><span class="brand-mark">⚑</span> BANDERAS</a>
+      <button class="ghost" id="rankingTop">🏆 Ranking</button>
+    </header>
+
+    <section id="home" class="panel hero">
+      <div class="eyebrow">EL DESAFÍO MUNDIAL</div>
+      <h1>¿Cuánto sabés<br><span>del mundo?</span></h1>
+      <p class="lead">Mirá la bandera, elegí el país y sumá puntos. ¡Tenés 10 segundos por pregunta!</p>
+      <label for="playerName">Tu nombre</label>
+      <input id="playerName" maxlength="24" autocomplete="nickname" placeholder="Escribí tu nombre">
+      <button class="primary" id="startBtn">JUGAR <span>→</span></button>
+      <button class="text-button" id="rankingBtn">Ver ranking acumulado</button>
+      <div class="mini-stats"><span>10 preguntas</span><i></i><span>10 segundos</span><i></i><span>Hasta 50 puntos</span></div>
+    </section>
+
+    <section id="game" class="panel game hidden">
+      <div class="game-head">
+        <span id="questionCount">PREGUNTA 1 / 10</span>
+        <span class="score">⭐ <b id="score">0</b></span>
+      </div>
+      <div class="progress"><div id="progressBar"></div></div>
+      <div class="timer-wrap"><div class="timer" id="timer">10</div><span>SEGUNDOS</span></div>
+      <p class="question-label">¿A QUÉ PAÍS PERTENECE ESTA BANDERA?</p>
+      <div class="flag-frame"><img id="flag" alt="Bandera para identificar"></div>
+      <div class="answers" id="answers"></div>
+      <p id="feedback" class="feedback" aria-live="polite"></p>
+    </section>
+
+    <section id="result" class="panel result hidden">
+      <div class="eyebrow">PARTIDA TERMINADA</div>
+      <div class="trophy">🏆</div>
+      <h2>¡Buen juego, <span id="resultName"></span>!</h2>
+      <div class="final-score"><strong id="finalScore">0</strong><span> PUNTOS</span></div>
+      <p id="resultDetail"></p>
+      <button class="primary" id="againBtn">JUGAR DE NUEVO →</button>
+      <button class="text-button" id="resultRanking">Ver ranking</button>
+    </section>
+
+    <section id="ranking" class="panel ranking hidden">
+      <button class="back" id="backHome">← Volver</button>
+      <div class="eyebrow">LOS MEJORES DEL MUNDO</div>
+      <h2>🏆 Ranking</h2>
+      <p class="muted">Los 10 mejores puntajes acumulados.</p>
+      <ol id="rankingList" class="ranking-list"><li class="empty">Todavía no hay partidas registradas.</li></ol>
+      <p id="rankingStatus" class="small muted"></p>
+    </section>
+
+    <footer>HECHO PARA PONER A PRUEBA TU GEOGRAFÍA <span>🌎</span></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
