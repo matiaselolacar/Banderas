@@ -69,13 +69,17 @@ footer span{font-size:14px;margin-left:5px}
   letter-spacing:-5px;
   font-weight:800;
   color:transparent;
-  background:linear-gradient(180deg,
-    #ffffff 0 16%,
-    #ef4444 16% 33%,
-    #ffffff 33% 50%,
-    #2563eb 50% 67%,
-    #facc15 67% 84%,
-    #16a34a 84% 100%);
+  background:
+    repeating-conic-gradient(from 45deg,
+      #ef4444 0% 25%,
+      #ffffff 0% 50%,
+      #2563eb 0% 75%,
+      #facc15 0% 100%) 0 0 / 42px 42px,
+    repeating-conic-gradient(from 0deg,
+      #16a34a 0% 25%,
+      #f97316 0% 50%,
+      #a855f7 0% 75%,
+      #06b6d4 0% 100%) 21px 21px / 42px 42px;
   -webkit-background-clip:text;
   background-clip:text;
   filter:drop-shadow(0 8px 22px #0005);
