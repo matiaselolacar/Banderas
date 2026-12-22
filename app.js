@@ -14,15 +14,15 @@ if (configured && window.supabase) db = window.supabase.createClient(CONFIG.supa
 
 function show(name){ screens.forEach(s => $(s).classList.toggle("hidden",s!==name)); }
 function shuffle(a){ const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; }
-function countryName(c){ return c.translations?.spa?.common || c.name?.common || c.name?.official || c.cca2; }
+function countryName(c){ return c.translations?.spa?.common || (typeof c.name === "string" ? c.name : c.name?.common || c.name?.official) || c.alpha2Code || c.cca2; }
 async function loadCountries(){
   if(countries.length) return countries;
   // REST Countries v3.1 fue discontinuado; usamos countries.dev, sin API key.
-  const res = await fetch("https://countries.dev/countries?fields=name,translations,alpha2Code,flags&sort=name");
+  const res = await fetch("https://countries.dev/countries?fields=name,alpha2Code,flags&sort=name");
   if(!res.ok) throw new Error(`Error al cargar países (${res.status}).`);
   const data = await res.json();
   if(!Array.isArray(data)) throw new Error("La respuesta del servicio de países no tiene el formato esperado.");
-  countries = data.filter(c=>(c.alpha2Code || c.cca2) && (c.flags?.svg || c.flags?.png)).map(c=>({code:(c.alpha2Code || c.cca2).toLowerCase(),name:countryName(c),flag:c.flags?.svg || c.flags?.png}));
+  countries = data.filter(c=>(c.alpha2Code || c.cca2) && (c.flags?.svg || c.flags?.png)).map(c=>({code:(c.alpha2Code || c.cca2).toLowerCase(),name:countryName(c),flag:c.flags?.svg || c.flags?.png})).filter(c=>c.name && c.flag);
   if(countries.length < 10) throw new Error("El servicio devolvió menos de 10 países.");
   countries.sort((a,b)=>a.name.localeCompare(b.name,"es"));
   return countries;
