@@ -14,7 +14,17 @@ if (configured && window.supabase) db = window.supabase.createClient(CONFIG.supa
 
 function show(name){ screens.forEach(s => $(s).classList.toggle("hidden",s!==name)); }
 function shuffle(a){ const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; }
-function countryName(c){ return c.translations?.spa?.common || (typeof c.name === "string" ? c.name : c.name?.common || c.name?.official) || c.alpha2Code || c.cca2; }
+function countryName(c){
+  const code=(c.alpha2Code || c.cca2 || "").toUpperCase();
+  const fallback=c.translations?.spa?.common || (typeof c.name === "string" ? c.name : c.name?.common || c.name?.official) || code;
+  if(code){
+    try{
+      const spanishName=new Intl.DisplayNames(["es"],{type:"region"}).of(code);
+      if(spanishName && spanishName.toUpperCase()!==code) return spanishName;
+    }catch(e){}
+  }
+  return fallback;
+}
 async function loadCountries(){
   if(countries.length) return countries;
   // REST Countries v3.1 fue discontinuado; usamos countries.dev, sin API key.
@@ -70,7 +80,36 @@ function choose(option){
   $("score").textContent=score;
   setTimeout(()=>{current++;if(current<10)renderQuestion();else finishGame();},1050);
 }
-async function saveScore(){
+function resultRoast(points){
+  const messages = points <= 10 ? [
+    "¿Eso fue una partida o un intento de desorientar al planeta?",
+    "La geografía acaba de pedir que no la relaciones con vos.",
+    "Tranqui, no todos pueden ubicar un país… aparentemente.",
+    "Con ese resultado, el globo terráqueo está preocupado."
+  ] : points <= 20 ? [
+    "Bueno… al menos reconociste que el mundo tiene países.",
+    "Estuviste cerca. Cerca de necesitar un atlas, digo.",
+    "La brújula te quiere ayudar, pero no sabe por dónde empezar.",
+    "No fue brillante, pero tampoco llamemos a la ONU."
+  ] : points <= 30 ? [
+    "Aprobaste raspando. El mapa te da una segunda oportunidad.",
+    "Mitad geógrafo, mitad turista perdido.",
+    "Hay esperanza: ya no confundís todos los continentes.",
+    "Correcto a ratos. Como el GPS cuando pierde señal."
+  ] : points <= 40 ? [
+    "¡Bastante bien! El atlas empieza a respetarte.",
+    "Se nota que alguna vez miraste un mapa.",
+    "Buen resultado. Ya podés opinar en una sobremesa.",
+    "Casi experto. No te agrandes, que quedan países."
+  ] : [
+    "¡Impecable! ¿Tenés un mapa tatuado o qué?",
+    "¡Una bestia! National Geographic quiere tu teléfono.",
+    "¡50 puntos! El mundo es tuyo… por lo menos en este juego.",
+    "¡Excelente! Ya podés dar clases de geografía (con humildad)."
+  ];
+  return messages[Math.floor(Math.random()*messages.length)];
+}
+\nasync function saveScore(){
   if(!db){$("resultDetail").textContent="Para guardar tu puntaje y compartir el ranking, falta conectar Supabase.";return;}
   try{
     const {error}=await db.from("scores").insert({player_name:player,score});
@@ -79,7 +118,7 @@ async function saveScore(){
   }catch(e){console.error("Error guardando puntaje en Supabase:",e);const detail=e?.message||e?.details||e?.hint||String(e);$("resultDetail").textContent="Error de Supabase: "+detail;}
 }
 function finishGame(){
-  show("result");$("resultName").textContent=player;$("finalScore").textContent=score;
+  show("result");$("resultName").textContent=player;$("finalScore").textContent=score;$("roastMessage").textContent=resultRoast(score);
   $("resultDetail").textContent="Guardando tu resultado…";saveScore();
 }
 async function startGame(){
