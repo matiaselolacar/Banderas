@@ -76,7 +76,7 @@ async function saveScore(){
     const {error}=await db.from("scores").insert({player_name:player,score});
     if(error)throw error;
     $("resultDetail").textContent="Tu puntaje quedó guardado en el ranking.";
-  }catch(e){$("resultDetail").textContent="No se pudo guardar el puntaje. Revisá la configuración de Supabase.";}
+  }catch(e){console.error("Error guardando puntaje en Supabase:",e);const detail=e?.message||e?.details||e?.hint||String(e);$("resultDetail").textContent="Error de Supabase: "+detail;}
 }
 function finishGame(){
   show("result");$("resultName").textContent=player;$("finalScore").textContent=score;
