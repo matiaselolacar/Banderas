@@ -133,11 +133,11 @@ async function showRanking(){
   show("ranking");const list=$("rankingList");list.innerHTML="";
   if(!db){list.innerHTML='<li class="empty">Conectá Supabase para ver el ranking compartido.</li>';return;}
   $("rankingStatus").textContent="Cargando…";
-  const {data,error}=await db.from("ranking").select("player_name,total_score,games_played").order("total_score",{ascending:false}).limit(10);
+  const {data,error}=await db.from("scores").select("player_name,score").order("score",{ascending:false}).limit(10);
   if(error){$("rankingStatus").textContent="No se pudo cargar el ranking.";return;}
   $("rankingStatus").textContent="";
   if(!data?.length){list.innerHTML='<li class="empty">Todavía no hay partidas registradas.</li>';return;}
-  data.forEach(row=>{const li=document.createElement("li");const name=document.createElement("span");name.className="person";name.textContent=row.player_name;const pts=document.createElement("strong");pts.textContent=`${row.total_score} pts`;li.append(name,pts);list.appendChild(li);});
+  data.forEach(row=>{const li=document.createElement("li");const name=document.createElement("span");name.className="person";name.textContent=row.player_name;const pts=document.createElement("strong");pts.textContent=`${row.score} pts`;li.append(name,pts);list.appendChild(li);});
 }
 $("startBtn").addEventListener("click",startGame);
 $("playerName").addEventListener("keydown",e=>{if(e.key==="Enter")startGame();});
