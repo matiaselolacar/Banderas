@@ -58,3 +58,35 @@ input:focus{border-color:#fbbf24}
 footer{text-align:center;color:#63748d;font-size:9px;letter-spacing:2px;margin:24px 0 4px}
 footer span{font-size:14px;margin-left:5px}
 @media(max-width:480px){body{padding:14px}.shell{min-height:calc(100vh - 28px)}.panel{border-radius:20px}.answers{gap:9px}.answer{font-size:13px;padding:13px 8px}.flag-frame{height:160px}.flag-frame img{max-height:150px}.topbar{margin-bottom:18px}}
+
+/* Portada minimalista */
+.home-title{
+  display:inline-block;
+  width:100%;
+  margin:0 0 34px;
+  font-size:clamp(48px,12vw,104px);
+  line-height:1;
+  letter-spacing:-5px;
+  font-weight:800;
+  color:transparent;
+  background:linear-gradient(180deg,
+    #ffffff 0 16%,
+    #ef4444 16% 33%,
+    #ffffff 33% 50%,
+    #2563eb 50% 67%,
+    #facc15 67% 84%,
+    #16a34a 84% 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  filter:drop-shadow(0 8px 22px #0005);
+}
+.hero input{
+  display:block;
+  margin:0 auto 18px;
+  text-align:center;
+  font-size:16px;
+}
+.hero .primary{margin-top:0}
+@media(max-width:480px){
+  .home-title{letter-spacing:-3px;margin-bottom:28px}
+}
