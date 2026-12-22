@@ -109,7 +109,7 @@ function resultRoast(points){
   ];
   return messages[Math.floor(Math.random()*messages.length)];
 }
-\nasync function saveScore(){
+async function saveScore(){
   if(!db){$("resultDetail").textContent="Para guardar tu puntaje y compartir el ranking, falta conectar Supabase.";return;}
   try{
     const {error}=await db.from("scores").insert({player_name:player,score});
