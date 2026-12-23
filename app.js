@@ -124,11 +124,6 @@ function finishGame(){
 async function startGame(){
   player=$("playerName").value.trim();
   if(!player){$("playerName").focus();$("playerName").placeholder="Primero escribí tu nombre";return;}
-  if(player.toLocaleLowerCase("es").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")==="maxi"){
-    alert("Maxi no puede jugar esta partida. Elegí otro nombre.");
-    $("playerName").focus();
-    return;
-  }
   $("startBtn").disabled=true;$("startBtn").textContent="CARGANDO…";
   try{await loadCountries();questions=makeQuestions();current=0;score=0;show("game");renderQuestion();}
   catch(e){alert("No se pudo cargar el banco de banderas. Revisá tu conexión e intentá de nuevo.");}
