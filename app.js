@@ -75,7 +75,7 @@ function choose(option){
   const q=questions[current],correct=!!option&&option.code===q.correct.code;
   const buttons=[...$("answers").children];
   buttons.forEach((b,i)=>{b.disabled=true;if(q.options[i].code===q.correct.code)b.classList.add("correct");else if(option&&q.options[i].code===option.code)b.classList.add("wrong");});
-  if(correct){score+=seconds>5?5:3;$("feedback").textContent=seconds>5?"¡Correcto! +5 puntos":"¡Correcto! +3 puntos";}
+  if(correct){score+=seconds;$("feedback").textContent=`¡Correcto! +${seconds} puntos`;}
   else $("feedback").textContent=option?`No era esa. La respuesta es ${q.correct.name}.`:`¡Se terminó el tiempo! Era ${q.correct.name}.`;
   $("score").textContent=score;
   setTimeout(()=>{current++;if(current<10)renderQuestion();else finishGame();},1050);
