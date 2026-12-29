@@ -42,7 +42,7 @@ const MEDIUM_CODES = new Set((
   "ar uy br cl py bo pe ec co ve us ca mx cu es pt fr it de gb ie nl ch at be se no fi ru cn jp kr in au nz eg za " +
   "is dk pl cz sk hu ro bg gr ua tr il sa ae qa ir pk bd lk np th vn kh my sg id ph tw mn kz uz ge am az " +
   "ma tn dz ng ke gh et tz zw na bw zm ao mz mg mu sn ci cm ug rw sd jo lb sy iq af mm la bn fj pg"
-).split(/\\s+/));
+).split(/\s+/));
 function makeQuestions(){
   const level=$("difficulty").value;
   const pool=countries.filter(c=>level==="easy"?EASY_CODES.has(c.code):level==="medium"?MEDIUM_CODES.has(c.code):true);
