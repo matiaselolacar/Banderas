@@ -94,3 +94,9 @@ footer span{font-size:14px;margin-left:5px}
 @media(max-width:480px){
   .home-title{letter-spacing:-3px;margin-bottom:28px}
 }
+
+/* Selector de dificultad */
+.difficulty-label{display:block;text-align:center;margin:18px auto 8px;color:#cbd5e1;font-size:11px;letter-spacing:1.4px}
+.difficulty-select{display:block;width:min(390px,100%);margin:0 auto 18px;padding:15px 16px;border:1px solid #ffffff26;border-radius:12px;background:#0b1424;color:#fff;font:inherit;text-align:center;outline:none;cursor:pointer}
+.difficulty-select:focus{border-color:#fbbf24}
+.difficulty-select option{background:#0b1424;color:#fff}
