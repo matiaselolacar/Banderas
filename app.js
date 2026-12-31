@@ -5,7 +5,7 @@ const CONFIG = {
 };
 
 const $ = (id) => document.getElementById(id);
-const screens = ["home","game","result","ranking"];
+const screens = ["home","game","result"];
 let countries = [], questions = [], current = 0, score = 0, timerId = null;
 let seconds = 10, locked = false, player = "";
 let homeFlagTimer = null, homeFlagIndex = 0;
