@@ -154,7 +154,7 @@ async function startHomeFlagRotation(){
     await loadCountries();
     const preview=countries.filter(c=>c.flag);
     if(!preview.length)return;
-    const canvas=$("homeFlagCanvas"),ctx=canvas.getContext("2d"),name=$("homeFlagName");
+    const canvas=$("homeFlagCanvas"),ctx=canvas.getContext("2d");
     const W=canvas.width,H=canvas.height;
     let flagImage=null,phase=0,last=0;
     function draw(t){
@@ -187,7 +187,7 @@ async function startHomeFlagRotation(){
       const img=new Image();
       img.onload=()=>{flagImage=img;canvas.classList.add("loaded");};
       img.onerror=()=>canvas.classList.remove("loaded");
-      img.src=country.flag;name.textContent=country.name;
+      img.src=country.flag;
     }
     next();last=0;requestAnimationFrame(draw);
     if(homeFlagTimer)clearInterval(homeFlagTimer);
@@ -197,8 +197,4 @@ async function startHomeFlagRotation(){
 $("startBtn").addEventListener("click",startGame);
 startHomeFlagRotation();
 $("playerName").addEventListener("keydown",e=>{if(e.key==="Enter")startGame();});
-$("rankingBtn").addEventListener("click",showRanking);
-$("rankingTop").addEventListener("click",showRanking);
-$("backHome").addEventListener("click",()=>show("home"));
-$("resultRanking").addEventListener("click",showRanking);
 $("againBtn").addEventListener("click",()=>show("home"));
