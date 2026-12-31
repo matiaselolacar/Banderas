@@ -8,6 +8,7 @@ const $ = (id) => document.getElementById(id);
 const screens = ["home","game","result","ranking"];
 let countries = [], questions = [], current = 0, score = 0, timerId = null;
 let seconds = 10, locked = false, player = "";
+let homeFlagTimer = null, homeFlagIndex = 0;
 let db = null;
 const configured = !CONFIG.supabaseUrl.startsWith("PEGAR_") && !CONFIG.supabaseAnonKey.startsWith("PEGAR_");
 if (configured && window.supabase) db = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
@@ -148,7 +149,28 @@ async function showRanking(){
   if(!data?.length){list.innerHTML='<li class="empty">Todavía no hay partidas registradas.</li>';return;}
   data.forEach(row=>{const li=document.createElement("li");const name=document.createElement("span");name.className="person";name.textContent=row.player_name;const pts=document.createElement("strong");pts.textContent=`${row.score} pts`;li.append(name,pts);list.appendChild(li);});
 }
+async function startHomeFlagRotation(){
+  try{
+    await loadCountries();
+    const preview=countries.filter(c=>c.flag);
+    if(!preview.length)return;
+    const img=$("homeFlag"),name=$("homeFlagName");
+    function showNextFlag(){
+      const country=preview[homeFlagIndex % preview.length];
+      homeFlagIndex++;
+      img.classList.remove("loaded");
+      img.onload=()=>img.classList.add("loaded");
+      img.onerror=()=>img.classList.remove("loaded");
+      img.src=country.flag;
+      name.textContent=country.name;
+    }
+    showNextFlag();
+    if(homeFlagTimer)clearInterval(homeFlagTimer);
+    homeFlagTimer=setInterval(showNextFlag,3000);
+  }catch(e){console.warn("No se pudo cargar la bandera de portada:",e);}
+}
 $("startBtn").addEventListener("click",startGame);
+startHomeFlagRotation();
 $("playerName").addEventListener("keydown",e=>{if(e.key==="Enter")startGame();});
 $("rankingBtn").addEventListener("click",showRanking);
 $("rankingTop").addEventListener("click",showRanking);
