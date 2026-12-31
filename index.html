@@ -10,13 +10,8 @@
 </head>
 <body>
   <main class="shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Banderas inicio"><span class="brand-mark">⚑</span> BANDERAS</a>
-      <button class="ghost" id="rankingTop">🏆 Ranking</button>
-    </header>
-
     <section id="home" class="panel hero">
-      <div class="home-flag-wrap"><div class="flag-fabric"><canvas id="homeFlagCanvas" class="home-flag-canvas" width="600" height="300" aria-label="Bandera de un país"></canvas></div><span id="homeFlagName" class="home-flag-name">BANDERAS</span></div>
+      <div class="home-flag-wrap"><div class="flag-fabric"><canvas id="homeFlagCanvas" class="home-flag-canvas" width="600" height="300" aria-label="Bandera de un país"></canvas></div></div>
       <input id="playerName" maxlength="24" autocomplete="nickname" placeholder="¿Cómo te llamás?" aria-label="Nombre del jugador">
       <label class="difficulty-label" for="difficulty">ELEGÍ TU DIFICULTAD</label>
       <select id="difficulty" class="difficulty-select">
@@ -25,7 +20,6 @@
         <option value="hard">Soy Maxi · Difícil</option>
       </select>
       <button class="primary" id="startBtn">JUGAR <span>→</span></button>
-      <button class="text-button" id="rankingBtn">Ver ranking acumulado</button>
       <div class="mini-stats"><span>10 preguntas</span><i></i><span>10 segundos</span><i></i><span>Hasta 100 puntos</span></div>
     </section>
 
@@ -50,17 +44,8 @@
       <p id="roastMessage" class="roast-message" aria-live="polite"></p>
       <p id="resultDetail"></p>
       <button class="primary" id="againBtn">JUGAR DE NUEVO →</button>
-      <button class="text-button" id="resultRanking">Ver ranking</button>
     </section>
 
-    <section id="ranking" class="panel ranking hidden">
-      <button class="back" id="backHome">← Volver</button>
-      <div class="eyebrow">LOS MEJORES DEL MUNDO</div>
-      <h2>🏆 Ranking</h2>
-      <p class="muted">Los 10 mejores puntajes acumulados.</p>
-      <ol id="rankingList" class="ranking-list"><li class="empty">Todavía no hay partidas registradas.</li></ol>
-      <p id="rankingStatus" class="small muted"></p>
-    </section>
   </main>
   <script src="app.js"></script>
 </body>
