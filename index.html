@@ -20,6 +20,7 @@
         <option value="hard">Soy Maxi · Difícil</option>
       </select>
       <button class="primary" id="startBtn">JUGAR <span>→</span></button>
+      <button class="text-button" id="rankingBtn">🏆 Ver ranking</button>
       <div class="mini-stats"><span>10 preguntas</span><i></i><span>10 segundos</span><i></i><span>Hasta 100 puntos</span></div>
     </section>
 
@@ -44,6 +45,15 @@
       <p id="roastMessage" class="roast-message" aria-live="polite"></p>
       <p id="resultDetail"></p>
       <button class="primary" id="againBtn">JUGAR DE NUEVO →</button>
+    </section>
+
+    <section id="ranking" class="panel ranking hidden">
+      <button class="back" id="backHome">← Volver</button>
+      <div class="eyebrow">LOS MEJORES DEL MUNDO</div>
+      <h2>🏆 Ranking</h2>
+      <p class="muted">Los 10 mejores puntajes.</p>
+      <ol id="rankingList" class="ranking-list"><li class="empty">Todavía no hay partidas registradas.</li></ol>
+      <p id="rankingStatus" class="small muted"></p>
     </section>
 
   </main>
