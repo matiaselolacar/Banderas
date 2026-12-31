@@ -100,3 +100,11 @@ footer span{font-size:14px;margin-left:5px}
 .difficulty-select{display:block;width:min(390px,100%);margin:0 auto 18px;padding:15px 16px;border:1px solid #ffffff26;border-radius:12px;background:#0b1424;color:#fff;font:inherit;text-align:center;outline:none;cursor:pointer}
 .difficulty-select:focus{border-color:#fbbf24}
 .difficulty-select option{background:#0b1424;color:#fff}
+
+/* Bandera animada de la portada */
+.home-flag-wrap{height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;margin:0 auto 24px;perspective:700px}
+.home-flag{display:block;width:min(300px,82%);height:150px;object-fit:contain;transform-origin:left center;animation:flag-wave 2.2s ease-in-out infinite;filter:drop-shadow(0 12px 18px #0008);opacity:0;transition:opacity .45s ease}
+.home-flag.loaded{opacity:1}
+.home-flag-name{font:700 12px "Space Grotesk",sans-serif;letter-spacing:2px;color:#cbd5e1;text-transform:uppercase}
+@keyframes flag-wave{0%,100%{transform:perspective(700px) rotateY(-7deg) skewY(-1deg)}50%{transform:perspective(700px) rotateY(9deg) skewY(1deg)}}
+@media(prefers-reduced-motion:reduce){.home-flag{animation:none}}
