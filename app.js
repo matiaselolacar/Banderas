@@ -155,39 +155,41 @@ async function startHomeFlagRotation(){
     const preview=countries.filter(c=>c.flag);
     if(!preview.length)return;
     const canvas=$("homeFlagCanvas"),ctx=canvas.getContext("2d"),name=$("homeFlagName");
-    const W=canvas.width,H=canvas.height,source=new Image();
-    let ready=false,phase=0,last=0;
+    const W=canvas.width,H=canvas.height;
+    let flagImage=null,phase=0,last=0;
     function draw(t){
-      if(!ready)return;
-      phase+=(Math.min((t-last)/1000,.05)||0)*2.1;last=t;
+      const dt=Math.min((t-last)/1000,.05)||0;last=t;phase+=dt*2;
       ctx.clearRect(0,0,W,H);
-      const ratio=Math.min(W/source.naturalWidth,H/source.naturalHeight);
-      const dw=source.naturalWidth*ratio,dh=source.naturalHeight*ratio;
-      const ox=(W-dw)/2,oy=(H-dh)/2;
-      for(let x=0;x<W;x+=3){
-        const u=x/W;
-        const wave=Math.sin(u*Math.PI*4.2-phase)*13+Math.sin(u*Math.PI*2.1-phase*.72)*5;
-        const depth=Math.sin(u*Math.PI*4.2-phase);
-        ctx.save();ctx.translate(x+wave,H/2);ctx.scale(1+depth*.035,1);
-        ctx.drawImage(source,Math.max(0,(x-ox)/ratio),0,Math.min(3/ratio,source.naturalWidth),source.naturalHeight,0,-H/2,3,H);
-        ctx.restore();
+      if(flagImage){
+        const ratio=Math.min(W/flagImage.naturalWidth,H/flagImage.naturalHeight);
+        const fw=flagImage.naturalWidth*ratio,fh=flagImage.naturalHeight*ratio;
+        const left=(W-fw)/2,top=(H-fh)/2,step=2;
+        for(let x=0;x<fw;x+=step){
+          const u=x/fw;
+          const wave=Math.sin(u*Math.PI*5-phase)*13+Math.sin(u*Math.PI*2.5-phase*.65)*4;
+          const nu=Math.min(1,(x+step)/fw);
+          const nw=Math.sin(nu*Math.PI*5-phase)*13+Math.sin(nu*Math.PI*2.5-phase*.65)*4;
+          const stretch=step+nw-wave;
+          const yWave=Math.sin(u*Math.PI*5-phase)*7;
+          ctx.drawImage(flagImage,x/ratio,0,Math.min(step/ratio,flagImage.naturalWidth-x/ratio),flagImage.naturalHeight,left+x+wave,top+yWave,Math.max(1,stretch),fh);
+        }
+        for(let x=0;x<fw;x+=2){
+          const u=x/fw,fold=Math.sin(u*Math.PI*5-phase);
+          ctx.fillStyle="rgba(5,15,30,"+(.035+Math.pow(Math.max(0,-fold),2)*.25)+")";
+          ctx.fillRect(left+x+Math.sin(u*Math.PI*5-phase)*13,top,2,fh);
+        }
       }
-      const shade=ctx.createLinearGradient(0,0,W,0);
-      for(let k=0;k<=12;k++){
-        const u=k/12,v=Math.sin(u*Math.PI*4.2-phase);
-        shade.addColorStop(u,"rgba(5,18,35,"+(.03+Math.max(0,-v)*.23)+")");
-      }
-      ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
       if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)requestAnimationFrame(draw);
     }
     function next(){
       const country=preview[homeFlagIndex++%preview.length];
-      canvas.classList.remove("loaded");ready=false;
+      canvas.classList.remove("loaded");flagImage=null;
       const img=new Image();
-      img.onload=()=>{source.src=img.src;source.onload=()=>{ready=true;canvas.classList.add("loaded");if(!last)requestAnimationFrame(draw);};};
+      img.onload=()=>{flagImage=img;canvas.classList.add("loaded");};
+      img.onerror=()=>canvas.classList.remove("loaded");
       img.src=country.flag;name.textContent=country.name;
     }
-    next();
+    next();last=0;requestAnimationFrame(draw);
     if(homeFlagTimer)clearInterval(homeFlagTimer);
     homeFlagTimer=setInterval(next,4000);
   }catch(e){console.warn("No se pudo cargar la bandera de portada:",e);}
