@@ -5,7 +5,7 @@ const CONFIG = {
 };
 
 const $ = (id) => document.getElementById(id);
-const screens = ["home","game","result"];
+const screens = ["home","game","result","ranking"];
 let countries = [], questions = [], current = 0, score = 0, timerId = null;
 let seconds = 10, locked = false, player = "";
 let homeFlagTimer = null, homeFlagIndex = 0;
@@ -195,6 +195,8 @@ async function startHomeFlagRotation(){
   }catch(e){console.warn("No se pudo cargar la bandera de portada:",e);}
 }
 $("startBtn").addEventListener("click",startGame);
+$("rankingBtn").addEventListener("click",showRanking);
+$("backHome").addEventListener("click",()=>show("home"));
 startHomeFlagRotation();
 $("playerName").addEventListener("keydown",e=>{if(e.key==="Enter")startGame();});
 $("againBtn").addEventListener("click",()=>show("home"));
